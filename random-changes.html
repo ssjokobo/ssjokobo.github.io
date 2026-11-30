@@ -65,7 +65,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ch .mn{display:inline-block;width:.55em;height:max(2px,.14em);background:currentColor;vertical-align:.3em;margin-right:.07em;border-radius:.02em}
 .ch .q{font-weight:600;font-size:.68em;position:relative;top:-.5em;margin-left:.07em;letter-spacing:.02em}
 
-.empty{border:1px dashed var(--border);border-radius:2px;padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;letter-spacing:.05em}
+.empty{border:1px dashed var(--border);border-radius:2px;padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;letter-spacing:.05em;text-wrap:balance}
 
 @keyframes rise{from{transform:translateY(3px)}to{transform:none}}
 
@@ -73,9 +73,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .opts{padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:22px}
 .sec{display:flex;flex-direction:column;gap:12px}
 .sec + .sec{padding-top:20px;border-top:1px solid var(--border-dim)}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim)}
 .label .count{letter-spacing:.08em;text-transform:none;margin-left:8px;color:var(--text-muted)}
+.label .need{letter-spacing:.06em;text-transform:none;margin-left:8px;color:var(--text-dim)}
+.label .need.off{color:var(--bad)}
 .actions{display:flex;gap:6px}
 .link{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;padding:5px 12px;border-radius:2px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);cursor:pointer;transition:all .18s}
 @media (hover:hover){.link:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}}
@@ -130,10 +132,11 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid va
   <div class="card opts">
     <div class="sec">
       <div class="sec-head">
-        <span class="label">Keys <span class="count" id="keyCount"></span></span>
+        <span class="label">Keys <span class="count" id="keyCount"></span><span class="need" id="keyNeed"></span></span>
         <span class="actions"><button type="button" class="link" id="allKeys">All</button><button type="button" class="link" id="noKeys">None</button></span>
       </div>
-      <div class="keys" id="keys" role="group" aria-label="Keys that may appear"></div>
+      <div class="keys" id="keys" role="group" aria-label="Keys to use"></div>
+      <span class="hint">Every key you pick appears in the chart. With fewer keys than lines, keys repeat; with more, paired ii–Vs carry the extra keys.</span>
     </div>
 
     <div class="sec">
@@ -172,6 +175,7 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid va
     '<text x="5" y="21.9" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15.2" fill="currentColor">4</text></svg></span>';
   const $=id=>document.getElementById(id);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const pcOf=k=>((NAT[k[0]]+k[1])%12+12)%12;
 
   // spell scale degree d (0-based) of the major key k
@@ -189,33 +193,81 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid va
   const progSel=new Set(['iiVI','iiV']);
   let nLines=6, study=0;
 
-  function makeLine(keys){
-    const p=pick([...progSel]);
-    if(p==='iiVI'){ const k=pick(keys); return [ii(k),V(k),I(k),{rep:true}]; }
-    const k1=pick(keys);
-    const others=keys.filter(k=>pcOf(k)!==pcOf(k1));
-    const k2=(others.length&&Math.random()<.5)?pick(others):k1;
-    return [ii(k1),V(k1),ii(k2),V(k2)];
+  // How many keys fit: each line starts in its own key; a paired ii–V line can carry one extra key
+  const keyRange=()=>({min:1,max:progSel.has('iiV')?nLines*2:nLines});
+
+  function problem(K){
+    if(!progSel.size) return K?'Pick at least one progression below to make a chart.':'Pick keys and at least one progression below to make a chart.';
+    const {min,max}=keyRange();
+    const lines=nLines+(nLines===1?' line':' lines');
+    if(K<1) return 'Pick at least one key below to make a chart.';
+    if(K>max) return progSel.has('iiV')
+      ?'Pick no more than '+max+' keys for '+lines+' ('+K+' picked), or add more lines.'
+      :'With only ii–V–I, pick no more than '+max+(max===1?' key':' keys')+' for '+lines+' ('+K+' picked), or turn on paired ii–V.';
+    return null;
   }
+
+  const adjacentSame=a=>a.some((k,i)=>i&&pcOf(k)===pcOf(a[i-1]));
+  function buildLines(keys){
+    let order, t0=0;
+    do{ order=shuffle(keys.slice()); } while(++t0<40&&adjacentSame(order.slice(0,nLines)));
+    // fewer keys than lines: keys may repeat in any order, as long as every picked key shows up somewhere;
+    // a line never starts in the same key (or same-sounding key) as the line before
+    if(order.length<nLines){
+      let seq, t=0;
+      do{
+        seq=[];
+        for(let i=0;i<nLines;i++){
+          const cand=i?keys.filter(k=>pcOf(k)!==pcOf(seq[i-1])):keys;
+          seq.push(pick(cand.length?cand:keys));
+        }
+      } while(++t<400&&!keys.every(k=>seq.includes(k)));
+      // safety net: drop any still-missing key into a spot where it fits
+      keys.filter(k=>!seq.includes(k)).forEach(k=>{
+        const counts=new Map(); seq.forEach(x=>counts.set(x,(counts.get(x)||0)+1));
+        const spot=seq.findIndex((x,i)=>counts.get(x)>1&&(!i||pcOf(seq[i-1])!==pcOf(k))&&(i===seq.length-1||pcOf(seq[i+1])!==pcOf(k)));
+        if(spot>=0) seq[spot]=k;
+      });
+      order=seq;
+    }
+    const primary=order.slice(0,nLines), extra=order.slice(nLines);
+    // lines that must carry an extra key as their second ii–V
+    const slots=shuffle([...Array(nLines).keys()]).slice(0,extra.length);
+    const second={}; slots.forEach((s,i)=>second[s]=extra[i]);
+    const free=k=>{
+      if(pick([...progSel])==='iiVI') return [ii(k),V(k),I(k),{rep:true}];
+      const others=keys.filter(x=>pcOf(x)!==pcOf(k));
+      const k2=(others.length&&Math.random()<.5)?pick(others):k;
+      return [ii(k),V(k),ii(k2),V(k2)];
+    };
+    let prev='';
+    return primary.map((k,i)=>{
+      let ln;
+      if(second[i]){ const k2=second[i]; ln=[ii(k),V(k),ii(k2),V(k2)]; }
+      else{ let t=0; do{ ln=free(k); } while(JSON.stringify(ln)===prev&&++t<12); }
+      prev=JSON.stringify(ln);
+      return ln;
+    });
+  }
+  // a forced pair must change key (F♯ and G♭ are the same sound)
+  const pcC=c=>((NAT[c.li]+c.a)%12+12)%12;
+  const clash=lines=>lines.some(l=>!l[3].rep&&pcC(l[0])===pcC(l[2])&&(l[0].li!==l[2].li||l[0].a!==l[2].a));
 
   function generate(){
     const chart=$('chart');
     const keys=[...keySel].sort((a,b)=>a-b).map(i=>KEYS[i]);
-    if(!keys.length||!progSel.size){
-      const need=[!keys.length&&'one key',!progSel.size&&'one progression'].filter(Boolean).join(' and ');
-      chart.innerHTML='<div class="empty">Pick at least '+need+' below to make a chart.</div>';
+    const msg=problem(keys.length);
+    syncNeed();
+    if(msg){
+      chart.innerHTML='<div class="empty">'+msg+'</div>';
       $('chartMeta').textContent='4/4 · no chart';
       return;
     }
-    const lines=[]; let prev='';
-    for(let i=0;i<nLines;i++){
-      let ln, sig, tries=0;
-      do{ ln=makeLine(keys); sig=JSON.stringify(ln); } while(sig===prev&&++tries<12);
-      prev=sig; lines.push(ln);
-    }
+    let lines, tries=0;
+    do{ lines=buildLines(keys); } while(clash(lines)&&++tries<30);
     study++;
     $('chartTitle').textContent='Study No. '+study;
-    $('chartMeta').textContent='4/4 · '+(nLines*4)+' bars';
+    $('chartMeta').textContent='4/4 · '+(nLines*4)+' bars · '+keys.length+(keys.length===1?' key':' keys');
     render(lines);
   }
 
@@ -264,6 +316,12 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid va
   function syncKeys(){
     [...keyBox.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(keySel.has(i))));
     $('keyCount').textContent=keySel.size+' of '+KEYS.length;
+  }
+  function syncNeed(){
+    const {min,max}=keyRange(), K=keySel.size;
+    const n=$('keyNeed');
+    n.textContent=max<KEYS.length?'· up to '+max:'';
+    n.classList.toggle('off',K<min||K>max);
   }
   $('allKeys').addEventListener('click',()=>{ KEYS.forEach((_,i)=>keySel.add(i)); syncKeys(); generate(); });
   $('noKeys').addEventListener('click',()=>{ keySel.clear(); syncKeys(); generate(); });
