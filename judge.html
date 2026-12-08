@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jazz Jury Score Sheets</title>
+<meta name="claude:search" content="A link page for the jazz jury score sheets, grouped by exam day. Jurors tap a large button to open the Google Sheets score sheet for piano and bass, horns and drums, or guitar. Styled like a clean printed concert program.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical, a little swing
+   IDEA: a printed concert-program set list
+   PICTURE: piano-keyboard band, then big tap-able sheet buttons
+   COLOUR and TYPE: ivory / ink / one oxblood accent; Cormorant Garamond + Instrument Sans
+   LAYOUT: title, keys, two day columns that stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e6,#14120f);--ink:light-dark(#17140f,#f1ebdf);--mute:light-dark(#6b6257,#a89f92);--card:light-dark(#fffdf8,#1f1c17);--line:light-dark(#ddd3c2,#38322a);--acc:light-dark(#9e2a2b,#e0625a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font:700 clamp(36px,6vw,56px)/1.05 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+header{margin-bottom:36px;padding-bottom:24px;border-bottom:2px solid var(--ink)}
+header p{margin:0;color:var(--mute);font-size:17px}
+.keys{display:flex;height:64px;margin:28px 0 36px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;position:relative;background:var(--card)}
+.keys i{flex:1;border-right:1px solid var(--line)}
+.keys i:last-child{border:0}
+.keys b{position:absolute;top:0;width:calc(100%/14*.6);height:60%;background:var(--ink);border-radius:0 0 3px 3px}
+</style>
+<div class="wrap">
+<header>
+<h1>Jazz Jury 69/1</h1>
+<p>December 2026 · pick your day and section to open the score sheet</p>
+</header>
+
+
+<style>
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,36px)}
+.day h2{font:700 28px/1.1 "Cormorant Garamond",Garamond,Georgia,serif;margin:0 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.day .dow{color:var(--mute);font:400 15px "Instrument Sans",sans-serif}
+.today{font:600 13px "Instrument Sans",sans-serif;color:#fff;background:var(--acc);padding:2px 9px;border-radius:99px}
+.day ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.day a{display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 18px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.day a:hover{border-color:var(--acc);transform:translateY(-2px)}
+.day a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:800 17px Fraunces,serif}
+.t{flex:1}
+.t strong{display:block;font-size:18px}
+.t span{color:var(--mute);font-size:14px}
+.go{flex:none;color:var(--acc);font-weight:600;white-space:nowrap}
+.is-today h2{color:var(--acc)}
+footer{margin-top:40px;color:var(--mute);font-size:14px}
+@media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="days" id="days">
+<div class="day" data-date="2026-12-08">
+<h2>8 Dec <span class="dow">Tuesday</span></h2>
+<ul>
+<li><a href="https://docs.google.com/spreadsheets/d/1sHjboR0JWR9962skaQXnbXVRuRidEIUW/edit?usp=sharing&amp;ouid=114046337812420623555&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener"><span class="t"><strong>Piano &amp; Bass</strong><span>Score sheet</span></span><span class="go">Open ↗</span></a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1ybkbj6eGEpMbC9Jh2tveGT0b5mb0S9Uf/edit?usp=sharing&amp;ouid=105384192736994900552&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener"><span class="t"><strong>Guitar 1</strong><span>Score sheet · 8 Dec</span></span><span class="go">Open ↗</span></a></li>
+</ul>
+</div>
+<div class="day" data-date="2026-12-09">
+<h2>9 Dec <span class="dow">Wednesday</span></h2>
+<ul>
+<li><a href="https://docs.google.com/spreadsheets/d/1xukPbJAeIfnehl_kcG0aR_CaELgb6Beh/edit?usp=sharing&amp;ouid=114046337812420623555&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener"><span class="t"><strong>Horns &amp; Drums</strong><span>Score sheet</span></span><span class="go">Open ↗</span></a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1-SxR-LRQrQEV3NajqF8VF5CULqPrkbfK/edit?usp=sharing&amp;ouid=105384192736994900552&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener"><span class="t"><strong>Guitar 2</strong><span>Score sheet · 9 Dec</span></span><span class="go">Open ↗</span></a></li>
+</ul>
+</div>
+</section>
+<footer>Links open in Google Sheets. Sign in with your Google account if asked.</footer>
+</div>
+<script>
+{
+const today=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}};
+let last='';
+const mark=()=>{const t=today();if(t===last)return;last=t;
+for(const el of document.querySelectorAll('.day')){const on=el.dataset.date===t;el.classList.toggle('is-today',on);const h=el.querySelector('h2');let s=h.querySelector('.today');
+if(on&&!s){s=document.createElement('span');s.className='today';s.textContent='Today';h.appendChild(s)}else if(!on&&s){s.remove()}}};
+mark();setInterval(mark,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mark()});
+}
+</script>
+</body>
+</html>
