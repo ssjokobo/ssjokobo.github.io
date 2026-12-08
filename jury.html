@@ -113,6 +113,7 @@
   .rep-bar-fill { height: 100%; border-radius: 3px; }
   .rep-count { width: 24px; text-align: right; color: var(--muted); font-size: 0.8rem; }
   .rep-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
+  .rep-tag { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.75; margin-right: 6px; }
   .rep-pass { background: rgba(76,175,125,0.15); color: var(--pass); }
   .rep-fail { background: rgba(224,82,82,0.15); color: var(--fail); }
   .rep-exempt { background: rgba(224,169,82,0.15); color: var(--exempt); }
@@ -275,7 +276,7 @@ const LEGEND = `<div class="legend"><span><i style="background:${PIECE_COLOR}"><
 function entriesHTML(s) {
   return s.entries.map((e, i) => {
     const c = (e.comment || '').trim();
-    const rep = e.rep ? `<span class="rep-badge ${repClass(e.rep)}">${e.rep}</span>` : '';
+    const rep = e.rep ? `<span class="rep-badge ${repClass(e.rep)}"><span class="rep-tag">Repertoire</span>${e.rep}</span>` : '';
     return `<div class="entry-card">
       <div class="entry-header">
         <span class="entry-num">Faculty ${i+1}</span>
@@ -408,7 +409,7 @@ function showFacultyDashboard(advName, emoji) {
         <span class="student-name">${esc(s.name)}</span>
         <div class="fac-rep-avg">
           <span class="entry-sub hide-sm"><b class="c-piece">${fmt(s.tune)}</b> · <b class="c-trans">${fmt(s.trans)}</b></span>
-          <span class="rep-badge ${repClass(s.repertoire)}">${s.repertoire}</span>
+          <span class="rep-badge ${repClass(s.repertoire)}"><span class="rep-tag">Repertoire</span>${s.repertoire}</span>
           <span class="student-avg">${f2(s.avg)}</span>
         </div>
         <span class="fac-chevron">▼</span>
