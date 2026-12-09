@@ -649,13 +649,14 @@ function showDeptDashboard() {
     ${instrumentSections}`;
   show('dept-screen');
 
-  // scatter
+  // scatter — dot radius scales with the chart's width (≈1% of width, kept between 3 and 7 px)
+  const dotSize = c => Math.max(3, Math.min(7, c.chart.width / 100));
   track(new Chart(document.getElementById('scatterChart'), {
     type: 'scatter',
     data: { datasets: groups.map(g => ({
       label: INSTRUMENT_GROUPS[g].label,
       data: students.filter(s => s.instrument === g).map(s => ({ x: s.tune, y: s.trans, s })),
-      backgroundColor: INSTRUMENT_GROUPS[g].color + 'cc', borderColor: '#0e0e0e', borderWidth: 0.5, pointRadius: 5, pointHoverRadius: 7, clip: false,
+      backgroundColor: INSTRUMENT_GROUPS[g].color + 'cc', borderColor: '#0e0e0e', borderWidth: 0.5, pointRadius: dotSize, pointHoverRadius: c => dotSize(c) + 2, clip: false,
     })).concat([{ type: 'line', label: 'diag', data: [{x:0,y:0},{x:15,y:15}], borderColor: 'rgba(232,228,220,0.18)', borderWidth: 1, pointRadius: 0, pointHoverRadius: 0 }]) },
     options: {
       responsive: true, maintainAspectRatio: false,
