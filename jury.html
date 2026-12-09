@@ -131,6 +131,24 @@
   .fac-student-card.open .fac-student-body { display: block; }
   .sub-section-title { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 500; margin: 18px 0 12px; }
 
+  .cohort-row { display: grid; grid-template-columns: 170px 1fr 180px; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(201,168,76,0.07); }
+  .cohort-row:last-child { border-bottom: none; }
+  .cohort-name { font-size: 0.9rem; color: var(--text); line-height: 1.3; }
+  .cohort-name small { display: block; font-size: 10px; color: var(--muted); letter-spacing: 0.5px; white-space: nowrap; }
+  .cohort-bars { display: flex; flex-direction: column; gap: 6px; }
+  .rep-split { display: flex; height: 18px; border-radius: 4px; overflow: hidden; gap: 2px; font-size: 9px; font-weight: 500; line-height: 18px; }
+  .rep-split > div { text-align: center; color: #0e0e0e; min-width: 14px; }
+  .rs-pass { background: var(--pass); } .rs-fail { background: var(--fail); } .rs-exempt { background: var(--exempt); }
+  .cohort-track { position: relative; height: 14px; background: var(--dark3); border-radius: 4px; overflow: visible; display: flex; }
+  .cohort-track > div { height: 100%; }
+  .cohort-track .pl { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px dashed rgba(232,228,220,0.45); }
+  .cohort-nums { text-align: right; line-height: 1.25; }
+  .cohort-total { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; }
+  .cohort-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .cohort-row { grid-template-columns: 1fr auto; gap: 8px 12px; }
+    .cohort-bars { grid-column: 1 / -1; order: 3; }
+  }
   table.rank { width: 100%; border-collapse: collapse; }
   table.rank th { padding: 8px 12px; font-size: 9px; letter-spacing: 2px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
   table.rank td { padding: 10px 12px; border-bottom: 1px solid rgba(201,168,76,0.07); }
@@ -165,7 +183,7 @@
 <header>
   <div class="header-label">Rangsit University — Jazz Program</div>
   <h1>Jazz Jury 1/69</h1>
-  <p>Faculty Evaluation · 8 December 2026</p>
+  <p>Faculty Evaluation · 8–9 December 2026</p>
 </header>
 
 <div id="search-screen">
@@ -211,7 +229,7 @@ const INSTRUMENT_GROUPS = {
   'Piano':  { label: 'Piano 🎹',  color: '#7b9fd4' },
   'Bass':   { label: 'Bass 🎻',   color: '#7bd4a0' },
   'Drums':  { label: 'Drums 🥁',  color: '#d47b7b' },
-  'Horns':  { label: 'Horns 🎷',  color: '#d4b07b' },
+  'Horns':  { label: 'Horns 🎷',  color: '#b58bd6' },
   'Other':  { label: 'Other',     color: '#aaaaaa' },
 };
 
@@ -505,6 +523,40 @@ function showDeptDashboard() {
   const pieceHigher = students.filter(s => s.tune - s.trans >= 1).length;
   const transHigher = students.filter(s => s.trans - s.tune >= 1).length;
 
+  // cohort comparison: entry year = first two digits of the student ID (all levels and degrees together)
+  const cohortDefs = [...new Set(students.map(x => x.id.slice(0,2)))].sort().map(p => (
+    { label: `รหัส ${p}`, sub: `25${p} intake`, test: x => x.id.startsWith(p) }));
+  const cohortData = cohortDefs.map(c => {
+    const g = students.filter(c.test);
+    return g.length ? { ...c, g, gp: mean(g.map(x=>x.tune)), gt: mean(g.map(x=>x.trans)), ga: mean(g.map(x=>x.avg)), r: repCountsOf(g) } : null;
+  }).filter(Boolean);
+  const cohortName = c => `<div class="cohort-name">${c.label}<small>${c.sub} · ${c.g.length} student${c.g.length!==1?'s':''}</small></div>`;
+  const cohortRowsHTML = cohortData.map(c => `<div class="cohort-row">
+      ${cohortName(c)}
+      <div class="cohort-bars"><div class="cohort-track" title="Piece ${f2(c.gp)} + Transcription ${f2(c.gt)}">
+        <div style="width:${c.gp/30*100}%;background:${PIECE_COLOR};border-radius:4px 0 0 4px"></div>
+        <div style="width:${c.gt/30*100}%;background:${TRANS_COLOR};border-radius:0 4px 4px 0"></div>
+        <span class="pl" style="left:${PASS_LINE/30*100}%"></span>
+      </div></div>
+      <div class="cohort-nums">
+        <div class="cohort-total" style="color:${scoreColor(c.ga)}">${f2(c.ga)}</div>
+        <div class="cohort-sub"><span class="c-piece">${f2(c.gp)}</span> · <span class="c-trans">${f2(c.gt)}</span></div>
+      </div>
+    </div>`).join('');
+  const cohortRepHTML = cohortData.map(c => {
+    const r = c.r, took = r.pass + r.fail, pct = took ? Math.round(r.pass/took*100) : null;
+    return `<div class="cohort-row">
+      ${cohortName(c)}
+      <div class="cohort-bars"><div class="rep-split" title="Repertoire: ${r.pass} pass · ${r.fail} fail${r.exempt ? ' · ' + r.exempt + ' exempt' : ''}">
+        ${[['pass',r.pass],['fail',r.fail],['exempt',r.exempt]].filter(x => x[1]).map(([k,n]) => `<div class="rs-${k}" style="flex:${n}">${n}</div>`).join('')}
+      </div></div>
+      <div class="cohort-nums">
+        <div class="cohort-total" style="color:${pct === null ? 'var(--muted)' : pct >= 50 ? 'var(--pass)' : 'var(--fail)'}">${pct === null ? '—' : pct + '%'}</div>
+        <div class="cohort-sub">pass rate${r.exempt ? ` · ${r.exempt} exempt` : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
   const instrumentSections = groups.map(group => {
     const cfg = INSTRUMENT_GROUPS[group];
     const gs = students.filter(s => s.instrument === group).sort((a,b) => b.avg - a.avg || parseInt(b.room) - parseInt(a.room));
@@ -567,6 +619,20 @@ function showDeptDashboard() {
     </div>
 
     <div class="chart-card">
+      <div class="chart-title">Comparison by cohort</div>
+      <div class="chart-desc">Average score of each entry year (first two digits of the student ID), across all course levels and degrees. Bar length = average total out of 30, split into <span class="c-piece">piece</span> and <span class="c-trans">transcription</span>.</div>
+      ${LEGEND}
+      ${cohortRowsHTML}
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Repertoire by cohort</div>
+      <div class="chart-desc">Repertoire results for each entry year, with student counts. Pass rate excludes exempt students.</div>
+      <div class="legend"><span><i style="background:var(--pass)"></i>ผ่าน</span><span><i style="background:var(--fail)"></i>ไม่ผ่าน</span><span><i style="background:var(--exempt)"></i>ไม่ต้องสอบ</span></div>
+      ${cohortRepHTML}
+    </div>
+
+    <div class="chart-card">
       <div class="chart-title" style="margin-bottom:20px">Repertoire results</div>
       <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;align-items:stretch;">
         <div class="metric" style="border-top:3px solid var(--pass);display:flex;align-items:center;justify-content:center;min-height:90px;">
@@ -589,10 +655,11 @@ function showDeptDashboard() {
     data: { datasets: groups.map(g => ({
       label: INSTRUMENT_GROUPS[g].label,
       data: students.filter(s => s.instrument === g).map(s => ({ x: s.tune, y: s.trans, s })),
-      backgroundColor: INSTRUMENT_GROUPS[g].color + 'cc', borderColor: '#0e0e0e', borderWidth: 0.5, pointRadius: 4, pointHoverRadius: 6,
+      backgroundColor: INSTRUMENT_GROUPS[g].color + 'cc', borderColor: '#0e0e0e', borderWidth: 0.5, pointRadius: 5, pointHoverRadius: 7, clip: false,
     })).concat([{ type: 'line', label: 'diag', data: [{x:0,y:0},{x:15,y:15}], borderColor: 'rgba(232,228,220,0.18)', borderWidth: 1, pointRadius: 0, pointHoverRadius: 0 }]) },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 8, right: 8 } },
       plugins: {
         legend: { display: false },
         tooltip: { filter: i => i.dataset.label !== 'diag', callbacks: {
