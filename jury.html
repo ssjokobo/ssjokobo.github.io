@@ -411,7 +411,7 @@ function repRowsHTML(c, total) {
 /* ───────────── FACULTY ───────────── */
 function showFacultyDashboard(advName, emoji) {
   destroyCharts();
-  const students = Object.values(DATA).filter(s => s.advisor === advName).sort((a,b) => b.avg - a.avg);
+  const students = Object.values(DATA).filter(s => s.advisor === advName).sort(rankOrder);
   const content = document.getElementById('faculty-content');
   const head = `<div class="fac-header-block"><div class="fac-name">${esc(advName)} ${emoji}</div><div class="fac-sub">Instructor Summary · ${TERM}</div></div>`;
   if (!students.length) { content.innerHTML = head + `<div class="chart-card" style="text-align:center;color:var(--muted)">No students under this instructor took ${TERM}.</div>`; show('faculty-screen'); return; }
@@ -494,6 +494,14 @@ function zigzagLabels(labels) {
   }};
 }
 
+// Ranking: average total (as displayed, 2 decimals) → Repertoire (pass → exempt → fail) → higher level
+const REP_ORDER = { pass: 0, exempt: 1, fail: 2 };
+function rankOrder(a, b) {
+  return Math.round(b.avg * 100) - Math.round(a.avg * 100)
+      || REP_ORDER[repKind(a.repertoire)] - REP_ORDER[repKind(b.repertoire)]
+      || parseInt(b.room) - parseInt(a.room);
+}
+
 function toggleFacCard(id) { document.getElementById('fcard-' + id).classList.toggle('open'); }
 function toggleInst(cardId) {
   const body = document.getElementById(cardId + '-body'), chev = document.getElementById(cardId + '-chev');
@@ -559,7 +567,7 @@ function showDeptDashboard() {
 
   const instrumentSections = groups.map(group => {
     const cfg = INSTRUMENT_GROUPS[group];
-    const gs = students.filter(s => s.instrument === group).sort((a,b) => b.avg - a.avg || parseInt(b.room) - parseInt(a.room));
+    const gs = students.filter(s => s.instrument === group).sort(rankOrder);
     const cardId = 'inst-' + group.toLowerCase();
     const gPiece = mean(gs.map(s=>s.tune)), gTrans = mean(gs.map(s=>s.trans));
     const rows = gs.map((s, i) => `<tr class="stu-row" onclick="openStudentRow(event,'${s.id}')" title="Open ${esc(s.name)} in a new tab">
